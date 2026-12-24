@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#124e52">
+<title>My Gmail</title>
+<style>
+:root{--ink:#17292b;--sub:#5a6b6d;--line:#d7dedd;--bg:#eef2f1;--card:#fff;--main:#124e52;--soft:#dcebea;--warn:#8a3b12;--warnbg:#fdeee2;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font:16px/1.6 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;min-height:44px;padding:6px 14px;white-space:nowrap}
+button:hover{background:var(--soft)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #e0a030;outline-offset:1px}
+.pri{background:var(--main);color:#fff;border-color:var(--main);font-weight:600}
+.pri:hover{background:#0b3a3d}
+header{background:var(--main);color:#fff;display:flex;gap:8px;align-items:center;padding:8px 12px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;white-space:nowrap}
+header form{flex:1;display:flex;min-width:150px;max-width:620px}
+header input{width:100%;min-width:0;min-height:44px;border:0;border-radius:8px;padding:0 12px;background:#fff;color:var(--ink)}
+header button{background:transparent;color:#fff;border-color:#ffffff66;padding:6px 12px}
+header button:hover{background:#ffffff22}
+#bar{background:#fff;border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.row::-webkit-scrollbar{display:none}
+.chip{border-radius:22px;display:flex;align-items:center;gap:8px;flex:none}
+.chip[aria-pressed=true]{background:var(--soft);border-color:var(--main);font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c)}
+.cnt{background:var(--main);color:#fff;border-radius:10px;padding:0 7px;font-size:13px;font-weight:600}
+.fold{border:0;border-radius:0;border-bottom:3px solid transparent;flex:none;padding:6px 10px}
+.fold[aria-pressed=true]{border-color:var(--main);font-weight:700}
+#view{margin-left:auto;flex:none}
+#msgs>div{background:var(--warnbg);color:var(--warn);padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #f0d3bd}
+#msgs span{overflow-wrap:anywhere}
+main{flex:1;display:flex;min-height:0;position:relative}
+#list{overflow-y:auto;flex:1;min-width:0;padding-bottom:90px}
+.item{display:grid;grid-template-columns:1fr auto;gap:0 8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-left:6px solid var(--c);border-radius:0;background:#f8faf9;padding:9px 12px;white-space:normal;min-height:0}
+.item{content-visibility:auto;contain-intrinsic-size:auto 104px}
+.item>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .who{color:var(--sub)}
+.item time{font-size:14px;color:var(--sub)}
+.item .sub{grid-column:1/3}
+.item .snip{grid-column:1/3;font-size:14px;color:var(--sub)}
+.item .acc{grid-column:1/3;font-size:13px;color:var(--c);font-weight:600}
+.item.un{background:#fff}
+.item.un .who,.item.un .sub{font-weight:700;color:var(--ink)}
+.item.sel{background:var(--soft)}
+.more{display:block;margin:14px auto}
+.empty{padding:32px 16px;text-align:center;color:var(--sub)}
+#list.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;padding:12px;align-items:stretch;overflow:auto;padding-bottom:12px}
+.col{background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:8px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.col h2{font-size:15px;margin:0;padding:8px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.col h2 span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.col .in{overflow-y:auto;flex:1}
+.col .item{border-left:0}
+#read,#comp{position:absolute;inset:0;background:#fff;overflow-y:auto;z-index:3}
+#comp{z-index:5;display:flex;flex-direction:column}
+.tools{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:8px;overflow-x:auto;z-index:2;scrollbar-width:none}
+.tools button{flex:none}
+.head{padding:14px 16px;border-bottom:1px solid var(--line);border-left:6px solid var(--c)}
+.head h2{font-size:20px;line-height:1.45;margin:0 0 8px;overflow-wrap:anywhere}
+.head div{overflow-wrap:anywhere;font-size:15px}
+.head .m{color:var(--sub);font-size:14px}
+.att{padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.att button{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.note{margin:10px 16px;padding:8px 12px;background:var(--soft);border-radius:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.txt{padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:46em}
+#read iframe{width:100%;border:0;display:block;min-height:200px}
+#comp>.tools,#comp>.f,#comp>.att{flex:none}
+#comp .f{display:flex;align-items:center;border-bottom:1px solid var(--line);padding:0 16px}
+#comp .f label{width:4.5em;color:var(--sub);flex:none;font-size:15px}
+#comp .f input,#comp .f select{flex:1;min-width:0;border:0;min-height:48px;background:transparent}
+#cbody{flex:1;min-height:220px;border:0;padding:16px;resize:none}
+#fab{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2;border-radius:28px;min-height:56px;padding:0 24px;box-shadow:0 3px 10px #0004}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:10px 16px;display:flex;gap:12px;align-items:center;z-index:20;width:max-content;max-width:92vw}
+#toast button{background:transparent;color:#ffd78a;border:0;min-height:36px;padding:0 6px}
+dialog{border:0;border-radius:12px;padding:20px;width:min(680px,94vw);max-height:90dvh;color:var(--ink)}
+dialog::backdrop{background:#0007}
+dialog h2{margin:0 0 10px;font-size:20px}
+dialog h3{font-size:16px;margin:18px 0 6px}
+#gdlg textarea{width:100%;min-height:190px;border:1px solid #9aabab;border-radius:8px;padding:10px;resize:vertical}
+.gr{padding:12px 0;border-bottom:1px solid var(--line)}
+.gr b{overflow-wrap:anywhere}
+.gr .btns{margin-top:8px}
+.pk{display:flex;gap:10px;align-items:center;min-height:46px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.pk input{width:22px;min-height:22px;height:22px;flex:none;padding:0}
+.pk span{min-width:0}
+.hint{color:var(--sub);font-size:14px;margin:6px 0}
+#gdlg select{width:100%;min-height:46px;border:1px solid #9aabab;border-radius:8px;padding:0 10px;background:#fff;margin-bottom:8px}
+dialog input{width:100%;min-height:46px;border:1px solid #9aabab;border-radius:8px;padding:0 10px}
+dialog li{margin:7px 0;overflow-wrap:anywhere}
+dialog code{background:var(--soft);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ac{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ac span:nth-child(2){flex:1;overflow-wrap:anywhere;min-width:0}
+#split{display:none;flex:0 0 10px;cursor:col-resize;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat;position:relative}
+#split::after{content:'';position:absolute;left:3px;top:calc(50% - 22px);width:4px;height:44px;border-radius:2px;background:#9aabab}
+#split:hover,#split.on{background:var(--soft)}
+#split:hover::after,#split.on::after{background:var(--main)}
+body.drag{user-select:none;cursor:col-resize}
+body.drag iframe{pointer-events:none}
+@media(min-width:1000px){
+ body:not(.colmode) #list{flex:0 0 clamp(260px,var(--lw,420px),calc(100% - 380px))}
+ body:not(.colmode) #split{display:block}
+ #read .tools{flex-wrap:wrap}
+ body:not(.colmode) #read{position:static;flex:1;display:block}
+ body:not(.colmode) #blank{flex:1;display:grid;place-items:center;color:var(--sub)}
+ body:not(.colmode) #back{display:none}
+ #comp{left:auto;width:min(720px,100%);box-shadow:-4px 0 20px #0003}
+ #list.cols{overflow:auto hidden;grid-template-rows:minmax(0,1fr);grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(320px,1fr)}
+}
+@media(max-width:999px){#blank{display:none}
+ #list.cols{grid-auto-rows:max-content}.col .in{max-height:52dvh}}
+@media(max-width:560px){header h1{display:none}header{flex-wrap:nowrap;gap:6px;padding:8px}header form{min-width:0}header button{padding:6px 9px;flex:none}#list.cols{padding-bottom:90px}}
+</style>
+</head>
+<body>
+<header>
+ <h1>My Gmail</h1>
+ <form id="sf" role="search"><input id="q" type="search" placeholder="メールを検索" aria-label="全アカウントのメールを検索" enterkeyhint="search"></form>
+ <button id="reload">更新</button><button id="gopen">連絡先</button><button id="set">設定</button>
+</header>
+<div id="bar"><div class="row" id="accs"></div><div class="row"><div class="row" id="folds"></div><button id="view"></button></div></div>
+<div id="msgs" role="status"></div>
+<main>
+ <div id="list"></div>
+ <div id="split" role="separator" aria-orientation="vertical" aria-label="一覧と本文の幅" tabindex="0" title="左右に動かすと幅が変わります（ダブルクリックで元の幅）"></div>
+ <div id="blank">左の一覧からメールを選んでください</div>
+ <article id="read" hidden></article>
+ <form id="comp" hidden autocomplete="off">
+  <div class="tools"><button type="button" id="cx">閉じる</button><button class="pri" id="cs">送信</button><button type="button" id="cg">グループ</button><button type="button" id="ca">ファイル添付</button><input type="file" id="cf" multiple hidden></div>
+  <div class="f"><label for="cfrom">差出人</label><select id="cfrom"></select></div>
+  <div class="f"><label for="cto">宛先</label><input id="cto" inputmode="email" placeholder="複数はカンマ区切り"></div>
+  <div class="f"><label for="ccc">Cc</label><input id="ccc" inputmode="email"></div>
+  <div class="f"><label for="cbcc">Bcc</label><input id="cbcc" inputmode="email"></div>
+  <div class="f"><label for="csub">件名</label><input id="csub"></div>
+  <div class="att" id="catt"></div>
+  <textarea id="cbody" aria-label="本文"></textarea>
+ </form>
+ <button id="fab" class="pri">メール作成</button>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg">
+ <h2>設定</h2>
+ <div id="dacc"></div>
+ <div class="btns"><button class="pri" id="add">Gmailアカウントを追加</button><button id="demo">見本データで試す</button></div>
+ <h3>クライアントID</h3>
+ <input id="cid" placeholder="xxxxxxxx.apps.googleusercontent.com" aria-label="クライアントID" spellcheck="false" autocapitalize="off">
+ <div class="btns"><button id="cidsave">IDを保存</button><button id="dclose">閉じる</button></div>
+ <details id="guide"><summary><b>最初の1回だけ必要な準備（Google側の無料設定）</b></summary>
+ <ol>
+  <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> を開き、プロジェクトを新規作成します（名前は自由）。</li>
+  <li><a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener">Gmail API</a> のページで「有効にする」を押します。</li>
+  <li><a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a> で「開始」を押し、アプリ名と自分のメールを入れ、対象は「外部」を選びます。</li>
+  <li>「対象」→「テストユーザー」に、このソフトで使うGmailアドレスを<b>全部</b>追加します。公開はせず「テスト中」のままにします。</li>
+  <li>「クライアント」→「クライアントを作成」→種類は「ウェブ アプリケーション」。「承認済みの JavaScript 生成元」に次を追加します。<br><code id="org"></code></li>
+  <li>表示された「クライアントID」を上の欄に貼り、「IDを保存」を押します。「クライアント シークレット」は使いません。</li>
+  <li>「Gmailアカウントを追加」を、アカウントの数だけ繰り返します。確認画面が出たら、自分で作ったアプリなので「続行」し、Gmailの権限にチェックを入れます。</li>
+ </ol></details>
+</dialog>
+<dialog id="gdlg"><div id="gbox"></div><input type="file" id="gfile" hidden></dialog>
+<script>
+'use strict';
+/* クライアントIDをここに書いておくと、各端末での入力が不要になります */
+const CLIENT_ID='';
+const SCOPE='https://www.googleapis.com/auth/gmail.modify';
+const API='https://gmail.googleapis.com/gmail/v1/users/me/';
+const COLORS=['#0b6e99','#b3431e','#4b7a1f','#7a3f98','#a3690a','#b02a5b','#3b55b5','#4f5f66'];
+const FOLDERS=[['受信','INBOX'],['未読','INBOX,UNREAD'],['スター','STARRED'],['送信済み','SENT'],['迷惑','SPAM'],['ゴミ箱','TRASH']];
+const SHARED=/^ss\d*\.(xrea|coreserver)\.(com|jp)$/.test(location.hostname);
+const PAGE=50,MAXATT=3*1024*1024;
+const $=i=>document.getElementById(i);
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==='c')e.style.setProperty('--c',v);else if(a.startsWith('aria'))e.setAttribute(a,v);else e[a]=v}e.append(...k.filter(x=>x!=null));return e};
+const store={get(s,k,d){try{return JSON.parse(s.getItem(k))??d}catch{return d}},set(s,k,v){try{s.setItem(k,JSON.stringify(v))}catch{}}};
+
+let DEMO=false,accounts=[],cur='',folder='INBOX',query='',gen=0,lists={},unread={},open=null,openSeq=0,timer;
+let split=store.get(localStorage,'gm_split',false);
+
+function loadAccounts(){
+ const tk=store.get(sessionStorage,'gm_tokens',{});
+ accounts=store.get(localStorage,'gm_accounts',[]).map((e,i)=>({email:e,color:COLORS[i%8],...(tk[e]||{})}));
+}
+function saveAccounts(){
+ if(DEMO)return;
+ store.set(localStorage,'gm_accounts',accounts.map(a=>a.email));
+ store.set(sessionStorage,'gm_tokens',Object.fromEntries(accounts.filter(a=>a.token).map(a=>[a.email,{token:a.token,exp:a.exp}])));
+}
+const live=a=>DEMO||(a.token&&a.exp>Date.now()+30000);
+const acc=e=>accounts.find(a=>a.email===e);
+const clientId=()=>CLIENT_ID||store.get(localStorage,'gm_cid','');
+
+/* ---------- Googleへの接続 ---------- */
+let gis;
+function loadGis(){return gis||(gis=new Promise((ok,ng)=>{const s=el('script',{src:'https://accounts.google.com/gsi/client',onload:ok,onerror:()=>{gis=null;s.remove();ng(Error('Googleの接続部品を読み込めませんでした。通信環境を確認してください'))}});document.head.append(s)}))}
+async function connect(email){
+ /* ss1.xrea.com などの共用アドレスは他の利用者のページと保存領域や接続許可が共通になるため、接続しない */
+ if(SHARED)return toast('このアドレス（'+location.hostname+'）は他の利用者と共用のため、安全のためGmailには接続できません。見本データのみ試せます');
+ if(!clientId()){openSettings(true);return toast('先にクライアントIDを保存してください')}
+ if(!location.protocol.startsWith('http'))return toast('ファイルを直接開いた状態では接続できません。https のサーバーに置いて開いてください');
+ try{
+  await loadGis();
+  const r=await new Promise((ok,ng)=>google.accounts.oauth2.initTokenClient({
+   client_id:clientId(),scope:SCOPE,login_hint:email||undefined,prompt:email?'':'select_account',
+   callback:x=>x.error?ng(Error('接続できませんでした（'+x.error+'）')):ok(x),
+   error_callback:x=>ng(Error(x.type==='popup_failed_to_open'?'接続用の画面がブロックされました。ポップアップを許可してもう一度押してください':'接続が途中で閉じられました'))
+  }).requestAccessToken());
+  if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))throw Error('Gmailの権限にチェックが入っていません。もう一度やり直してください');
+  const t={token:r.access_token,exp:Date.now()+r.expires_in*1000};
+  const p=await api(t,'profile');
+  let a=acc(p.emailAddress);
+  if(!a)accounts.push(a={email:p.emailAddress,color:COLORS[accounts.length%8]});
+  Object.assign(a,t);saveAccounts();draw();renderSettings();
+  if(email&&email!==a.email)toast(a.email+' に接続しました（選んだアカウントが違います）');
+  const g=gen;await Promise.all([fetchPage(a,true,g),count(a)]);draw();
+ }catch(e){toast(e.message)}
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(a,path,body,method){
+ if(DEMO)return demoApi(a,path,body);
+ for(let n=0;;n++){
+  let r;
+  try{r=await fetch(API+path,{cache:'no-store',method:method||(body?'POST':'GET'),headers:{Authorization:'Bearer '+a.token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}
+  catch{throw Error('通信できませんでした')}
+  if(r.ok)return r.status===204?{}:r.json();
+  const j=await r.json().catch(()=>({})),m=j.error?.message||'',why=j.error?.errors?.[0]?.reason||'';
+  if(r.status===401){a.token=null;saveAccounts();draw();throw Error('接続の期限が切れました。「再接続」を押してください')}
+  /* 送信は二重送信を避けるため自動で再試行しない */
+  if((r.status===429||/rateLimit/i.test(why)||(r.status>=500&&!body))&&n<4&&!path.startsWith('messages/send')){await sleep(600*2**n+Math.random()*300);continue}
+  if(/has not been used|is disabled/.test(m))throw Error('Google Cloud で Gmail API を「有効」にしてください');
+  throw Error('Gmailのエラー（'+r.status+'）'+m);
+ }
+}
+async function pool(arr,n,f){const out=[];let i=0;await Promise.all(Array.from({length:Math.min(n,arr.length)},async()=>{while(i<arr.length){const k=i++;out[k]=await f(arr[k])}}));return out}
+
+/* ---------- 一覧 ---------- */
+async function fetchPage(a,first,g=gen){
+ let L=lists[a.email];
+ if(first||!L)L={items:first&&L?L.items:[],next:first&&L?L.next:null,err:'',busy:false,done:!!L?.done};
+ if(L.busy)return;
+ lists[a.email]=L;L.busy=true;L.err='';
+ try{
+  const p=new URLSearchParams({maxResults:PAGE});
+  if(query)p.set('q',query);else folder.split(',').forEach(x=>p.append('labelIds',x));
+  if(!query&&/SPAM|TRASH/.test(folder))p.set('includeSpamTrash','true');
+  if(!first&&L.next)p.set('pageToken',L.next);
+  const r=await api(a,'messages?'+p);
+  const ms=await pool(r.messages||[],6,m=>api(a,`messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Subject`).catch(e=>{if(/404/.test(e.message))return null;throw e}));
+  if(g!==gen)return;
+  const it=ms.filter(Boolean).map(m=>({id:m.id,threadId:m.threadId,acc:a.email,date:+m.internalDate,labels:m.labelIds||[],from:hdr(m,'From'),to:hdr(m,'To'),sub:hdr(m,'Subject')||'（件名なし）',snip:unesc(m.snippet||'')}));
+  if(first){
+   /* 更新時：読み込み済みの古いメールは残し、新しい部分だけ差し替える */
+   const old=new Map(L.items.map(x=>[x.id,x])),lap=it.some(x=>old.has(x.id)),end=it.at(-1)?.date??0,ids=new Set(it.map(x=>x.id));
+   const rest=r.nextPageToken&&lap?L.items.filter(x=>x.date<end&&!ids.has(x.id)):[];
+   L.items=[...it.map(x=>old.has(x.id)?Object.assign(old.get(x.id),x):x),...rest];
+   if(!rest.length)L.next=r.nextPageToken||null;
+  }else{const s=new Set(L.items.map(x=>x.id));L.items.push(...it.filter(x=>!s.has(x.id)))}
+  L.items.sort((x,y)=>y.date-x.date);if(!first)L.next=r.nextPageToken||null;L.done=true;
+ }catch(e){if(g===gen)L.err=e.message}
+ finally{if(g===gen){L.busy=false;drawList()}}
+}
+async function count(a){try{unread[a.email]=(await api(a,'labels/INBOX')).messagesUnread||0;drawBar()}catch{}}
+function refresh(clear){
+ gen++;const g=gen;
+ if(clear)lists={};else for(const L of Object.values(lists))L.busy=false;
+ for(const a of accounts)if(live(a)){fetchPage(a,true,g);count(a)}
+ draw();
+}
+const shown=()=>cur?accounts.filter(a=>a.email===cur):accounts;
+/* まとめ表示：読み込み済みの範囲がそろう日時までを出し、並び順の抜けを防ぐ */
+function merged(){
+ const s=shown().map(a=>lists[a.email]).filter(Boolean);
+ const cut=Math.max(0,...s.filter(L=>L.next&&L.items.length).map(L=>L.items.at(-1).date));
+ return s.flatMap(L=>L.items).filter(m=>m.date>=cut).sort((a,b)=>b.date-a.date);
+}
+async function more(as){
+ const c=as.filter(a=>live(a)&&lists[a.email]?.next);if(!c.length)return;
+ const o=a=>lists[a.email].items.at(-1)?.date||0,mx=Math.max(...c.map(o));
+ await Promise.all(c.filter(a=>o(a)===mx).map(a=>fetchPage(a,false)));
+}
+function draw(){drawBar();drawList();drawMsgs()}
+function drawBar(){
+ const tot=accounts.reduce((s,a)=>s+(unread[a.email]||0),0);
+ const chip=(email,label,color,n)=>el('button',{className:'chip','aria-pressed':String(cur===email),onclick(){toList();cur=email;draw()}},color?el('span',{className:'dot',c:color}):null,label,n?el('span',{className:'cnt',textContent:n,title:'未読'}):null);
+ $('accs').replaceChildren(chip('','すべて','',tot),...accounts.map(a=>chip(a.email,a.email,a.color,unread[a.email])));
+ $('folds').replaceChildren(...FOLDERS.map(([n,l])=>el('button',{className:'fold','aria-pressed':String(!query&&folder===l),textContent:n,onclick(){toList();folder=l;query='';$('q').value='';refresh(true)}})));
+ $('view').hidden=!!cur||accounts.length<2;
+ $('view').textContent=split?'まとめて':'アカウント別';
+}
+function drawMsgs(){
+ const out=[];
+ if(DEMO)out.push(el('div',{},el('span',{textContent:'見本データを表示しています（実際の送受信はしません）'}),el('button',{textContent:'見本を終了',onclick(){location.replace(location.pathname)}})));
+ const ex=accounts.filter(a=>!live(a));
+ if(ex.length)out.push(el('div',{},el('span',{textContent:(ex.length>1?`${ex.length}件のアカウントが未接続です：`:'未接続：')+ex[0].email}),el('button',{textContent:'再接続',onclick:()=>connect(ex[0].email)})));
+ $('msgs').replaceChildren(...out);
+}
+function item(m){
+ const un=m.labels.includes('UNREAD'),sent=m.labels.includes('SENT')&&!m.labels.includes('INBOX');
+ return el('button',{className:'item'+(un?' un':'')+(open?.id===m.id&&open.acc===m.acc?' sel':''),c:acc(m.acc)?.color,onclick:()=>openMail(m)},
+  el('span',{className:'who',textContent:(m.labels.includes('STARRED')?'★ ':'')+(sent?'宛先：'+names(m.to):names(m.from))}),el('time',{textContent:fmt(m.date)}),
+  el('span',{className:'sub',textContent:m.sub}),el('span',{className:'snip',textContent:m.snip}),
+  !cur&&!split&&accounts.length>1?el('span',{className:'acc',textContent:m.acc}):null);
+}
+function drawList(){
+ const box=$('list'),cols=split&&!cur&&accounts.length>1;
+ document.body.classList.toggle('colmode',cols);box.className=cols?'cols':'';
+ $('blank').hidden=!!open||cols;
+ const keep=box.scrollTop,ks=[...box.querySelectorAll('.in')].map(x=>x.scrollTop);
+ if(!accounts.length){box.replaceChildren(el('div',{className:'empty'},el('p',{textContent:'Gmailアカウントがまだ登録されていません。'}),el('button',{className:'pri',textContent:'設定を開く',onclick:()=>openSettings(true)})));return}
+ const tail=as=>{const n=[],Ls=as.map(a=>lists[a.email]);
+  as.forEach((a,i)=>{if(Ls[i]?.err)n.push(el('div',{className:'empty',textContent:a.email+'：'+Ls[i].err}))});
+  const busy=Ls.some(L=>L?.busy);
+  if(Ls.some(L=>L?.next)){const go=()=>{more(as);drawList()},b=el('button',{className:'more',disabled:busy,textContent:busy?'続きを読み込み中…':'続きを読み込む',onclick:go});
+   /* 一覧の終わりが近づいたら自動で続きを読む（エラー時は止めてボタンを残す） */
+   if(!busy&&!Ls.some(L=>L?.err)&&as.some(a=>live(a)&&lists[a.email]?.next))b.auto=go;n.push(b)}
+  else if(!busy&&Ls.some(L=>L?.items.length)&&as.every((a,i)=>Ls[i]?.done&&!Ls[i].err))n.push(el('div',{className:'empty',textContent:`これで全部です（${Ls.reduce((s,L)=>s+L.items.length,0)}通）`}));
+  else if(busy&&!Ls.some(L=>L?.items.length))n.push(el('div',{className:'empty',textContent:'読み込み中…'}));
+  else if(as.every(a=>!live(a)&&!lists[a.email]))n.push(el('div',{className:'empty',textContent:'「再接続」を押すとメールが表示されます'}));
+  else if(!busy&&!Ls.some(L=>L?.items.length||L?.err))n.push(el('div',{className:'empty',textContent:'メールはありません'}));
+  return n};
+ if(cols){
+  box.replaceChildren(...accounts.map(a=>el('section',{className:'col',c:a.color},el('h2',{},el('span',{textContent:a.email}),unread[a.email]?el('span',{className:'cnt',textContent:unread[a.email]}):null),el('div',{className:'in'},...(lists[a.email]?.items||[]).map(item),...tail([a])))));
+  box.querySelectorAll('.in').forEach((x,i)=>x.scrollTop=ks[i]||0);
+ }else box.replaceChildren(...merged().map(item),...tail(shown()));
+ box.scrollTop=keep;
+ watchEnd(box);
+}
+let eyes=[];
+function watchEnd(box){
+ eyes.forEach(o=>o.disconnect());eyes=[];
+ box.querySelectorAll('.more').forEach(b=>{if(!b.auto)return;const o=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){o.disconnect();b.auto()}},{root:b.closest('.in')||box,rootMargin:'0px 0px 1200px 0px'});o.observe(b);eyes.push(o)});
+}
+
+/* ---------- メールの解読 ---------- */
+const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+function decode(b,cs){
+ let s='';for(let i=0;i<Math.min(b.length,200000);i++)if(b[i]===27&&b[i+1]===36){s='jis';break}
+ if(s)return new TextDecoder('iso-2022-jp').decode(b);
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{}
+ try{return new TextDecoder(cs||'shift_jis').decode(b)}catch{return new TextDecoder().decode(b)}
+}
+const mime=s=>s.replace(/(=\?[^?]+\?[bq]\?[^?]*\?=)\s+(?==\?)/gi,'$1').replace(/=\?([^?]+)\?([bq])\?([^?]*)\?=/gi,(m,c,e,t)=>{try{return new TextDecoder(c).decode(/b/i.test(e)?bytes(t):Uint8Array.from(t.replace(/_/g,' ').replace(/=([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))),x=>x.charCodeAt(0)))}catch{return m}});
+const ph=(p,n)=>(p.headers||[]).find(h=>h.name.toLowerCase()===n.toLowerCase())?.value||'';
+const hdr=(m,n)=>mime(ph(m.payload||{},n));
+const unesc=s=>new DOMParser().parseFromString(s,'text/html').documentElement.textContent;
+function addrs(s){
+ const out=[];let c='',q=false;
+ for(const ch of s||''){if(ch==='"')q=!q;if(ch===','&&!q){out.push(c);c=''}else c+=ch}
+ out.push(c);
+ return out.map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*)<([^<>]*)>\s*$/);return m?{name:m[1].trim().replace(/^"|"$/g,'').replace(/\\(.)/g,'$1'),mail:m[2].trim()}:{name:'',mail:x}});
+}
+const names=s=>addrs(s).map(a=>a.name||a.mail).join('、')||'（不明）';
+function fmt(t){const d=new Date(t),n=new Date(),p=x=>String(x).padStart(2,'0');return d.toDateString()===n.toDateString()?d.getHours()+':'+p(d.getMinutes()):(d.getFullYear()===n.getFullYear()?'':d.getFullYear()+'/')+(d.getMonth()+1)+'/'+d.getDate()}
+async function parse(a,m){
+ const o={text:null,html:null,att:[],cid:{}};
+ const data=async p=>p.body?.data||(p.body?.attachmentId?(await api(a,`messages/${m.id}/attachments/${p.body.attachmentId}`)).data:'');
+ async function walk(p){
+  if(p.parts?.length){for(const x of p.parts)await walk(x);return}
+  const t=(p.mimeType||'').toLowerCase(),cs=ph(p,'Content-Type').match(/charset="?([^";\s]+)/i)?.[1];
+  if(!p.filename&&(t==='text/plain'||t==='text/html')){const s=decode(bytes(await data(p)),cs),k=t==='text/html'?'html':'text';o[k]=o[k]==null?s:o[k]+(k==='html'?'<hr>':'\n')+s;return}
+  if(!p.body?.attachmentId&&!p.body?.data)return;
+  const cid=ph(p,'Content-ID').replace(/[<>]/g,''),r={name:mime(p.filename||'')||'名称なし',type:t,size:p.body.size||0,get:async()=>bytes(await data(p))};
+  if(cid&&t.startsWith('image/'))o.cid[cid]=r;
+  o.att.push(r);
+ }
+ await walk(m.payload);
+ if(o.html)for(const k in o.cid)if(o.html.includes('cid:'+k)||o.html.includes('cid:'+encodeURIComponent(k)))o.att=o.att.filter(x=>x!==o.cid[k]);
+ return o;
+}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+
+/* ---------- 閲覧 ---------- */
+async function openMail(m){
+ const seq=++openSeq,a=acc(m.acc),R=$('read');
+ const was=!!open;open={...m,ref:m};
+ if(!was)history.pushState({r:1},'');
+ R.hidden=false;R.scrollTop=0;R.replaceChildren(el('div',{className:'empty',textContent:'読み込み中…'}));drawList();
+ try{
+  const f=await api(a,`messages/${m.id}?format=full`),b=await parse(a,f);
+  if(seq!==openSeq)return;
+  open.full=f;open.body=b;renderMail();
+  if(m.labels.includes('UNREAD')&&!(f.labelIds||[]).includes('UNREAD'))m.labels=m.labels.filter(x=>x!=='UNREAD');
+  else if((f.labelIds||[]).includes('UNREAD'))await label(m,[],['UNREAD']);
+ }catch(e){if(seq===openSeq)R.replaceChildren(el('div',{className:'tools'},el('button',{id:'back',textContent:'戻る',onclick:()=>history.back()})),el('div',{className:'empty',textContent:e.message}))}
+}
+async function label(m,add,rem){
+ const before=m.labels,un=before.includes('UNREAD')&&before.includes('INBOX');
+ await api(acc(m.acc),`messages/${m.id}/modify`,{addLabelIds:add,removeLabelIds:rem});
+ m.labels=[...new Set([...before.filter(x=>!rem.includes(x)),...add])];
+ const now=m.labels.includes('UNREAD')&&m.labels.includes('INBOX');
+ if(un!==now)unread[m.acc]=Math.max(0,(unread[m.acc]||0)+(now?1:-1));
+ drawBar();drawList();
+}
+const act=f=>async e=>{const b=e.currentTarget;b.disabled=true;try{await f()}catch(x){toast(x.message)}b.disabled=false};
+function putBack(m){const L=lists[m.acc];if(L&&!query&&folder.split(',').every(x=>m.labels.includes(x))&&!L.items.some(x=>x.id===m.id)){L.items.push(m);L.items.sort((x,y)=>y.date-x.date)}else if(query)refresh();drawList()}
+function drop(m){const L=lists[m.acc];if(L)L.items=L.items.filter(x=>x.id!==m.id);if(open?.id===m.id)closeRead();drawList()}
+function renderMail(images){
+ const m=open.ref,f=open.full,b=open.body,a=acc(m.acc),R=$('read'),L=f.labelIds||[],tr=L.includes('TRASH'),sp=L.includes('SPAM');
+ const B=(t,fn,id)=>el('button',{textContent:t,onclick:fn,...(id?{id}:{})});
+ const star=B(m.labels.includes('STARRED')?'★ 外す':'☆ スター',act(async()=>{const s=m.labels.includes('STARRED');await label(m,s?[]:['STARRED'],s?['STARRED']:[]);star.textContent=s?'☆ スター':'★ 外す'}));
+ const from=addrs(hdr(f,'From'))[0]||{name:'',mail:''};
+ const nodes=[el('div',{className:'tools'},B('戻る',()=>history.back(),'back'),B('返信',()=>reply('r')),B('全員に返信',()=>reply('a')),B('転送',act(()=>reply('f'))),star,
+  B('未読に戻す',act(async()=>{await label(m,['UNREAD'],[]);closeRead()})),
+  !tr&&!sp&&L.includes('INBOX')?B('アーカイブ',act(async()=>{await label(m,[],['INBOX']);drop(m);toast('アーカイブしました','元に戻す',async()=>{await label(m,['INBOX'],[]);putBack(m)})})):null,
+  sp?B('迷惑メールではない',act(async()=>{await label(m,['INBOX'],['SPAM']);drop(m);toast('受信トレイに移しました')})):null,
+  tr?B('ゴミ箱から戻す',act(async()=>{await api(a,`messages/${m.id}/untrash`,{});if(!L.includes('SENT')&&!L.includes('DRAFT'))await label(m,['INBOX'],[]);drop(m);count(a);toast('ゴミ箱から戻しました')})):
+     B('ゴミ箱へ',act(async()=>{await api(a,`messages/${m.id}/trash`,{});drop(m);count(a);toast('ゴミ箱に移しました','元に戻す',async()=>{await api(a,`messages/${m.id}/untrash`,{});if(L.includes('INBOX'))await label(m,['INBOX'],[]);putBack(m);count(a)})}))),
+  el('div',{className:'head',c:a.color},el('h2',{textContent:m.sub}),
+   el('div',{},el('b',{textContent:from.name||from.mail}),from.name?` <${from.mail}>`:''),
+   el('div',{className:'m',textContent:'宛先：'+hdr(f,'To')}),hdr(f,'Cc')?el('div',{className:'m',textContent:'Cc：'+hdr(f,'Cc')}):null,
+   el('div',{className:'m',textContent:new Date(m.date).toLocaleString('ja-JP',{dateStyle:'long',timeStyle:'short'})+'　受信箱：'+m.acc}))];
+ if(b.att.length)nodes.push(el('div',{className:'att'},...b.att.map(x=>B(`${x.name}（${size(x.size)}）を保存`,act(async()=>{const u=URL.createObjectURL(new Blob([await x.get()],{type:'application/octet-stream'}));el('a',{href:u,download:x.name}).click();setTimeout(()=>URL.revokeObjectURL(u),60000)})))));
+ if(b.html){
+  if(!images&&/<img[^>]+src\s*=\s*["']?\s*(https?:)?\/\/|url\(\s*["']?https?:|background\s*=\s*["']?https?:/i.test(b.html))nodes.push(el('div',{className:'note'},'外部の画像を止めています（開封を相手に知られないため）',B('画像を表示',()=>renderMail(true))));
+  const fr=el('iframe',{title:'メール本文'});fr.setAttribute('sandbox','allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+  nodes.push(fr);frame(fr,b,images,openSeq);
+ }else nodes.push(linkify(b.text??'（本文なし）'));
+ R.replaceChildren(...nodes);
+}
+const size=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+function linkify(t){const d=el('div',{className:'txt'});t.split(/(https?:\/\/[^\s<>"'（）「」、。]+)/).forEach((s,i)=>d.append(i%2?el('a',{href:s,target:'_blank',rel:'noopener noreferrer',textContent:s}):s));return d}
+/* HTMLメールはスクリプト禁止の枠の中だけで表示する */
+async function frame(fr,b,images,seq){
+ const d=new DOMParser().parseFromString(b.html,'text/html');
+ d.querySelectorAll('script,meta,base,link,iframe,frame,object,embed,form>input[type=password]').forEach(x=>x.remove());
+ d.querySelectorAll('a,area').forEach(x=>{const h=(x.getAttribute('href')||'').trim();if(/^(https?|mailto|tel):/i.test(h)){x.target='_blank';x.rel='noopener noreferrer'}else x.removeAttribute('href')});
+ await Promise.all([...d.querySelectorAll('img[src^="cid:" i]')].map(async i=>{const s=i.getAttribute('src').slice(4);let k=s;try{k=decodeURIComponent(s)}catch{}const r=b.cid[k]||b.cid[s];if(r)try{i.src=`data:${r.type};base64,`+b64(await r.get())}catch{}}));
+ if(seq!==openSeq)return;
+ const csp=`default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:${images?' https: http:':''}`;
+ fr.onload=()=>{const D=fr.contentDocument;if(!D?.body)return;
+  const fit=()=>{D.body.style.zoom=1;const w=D.documentElement.scrollWidth,c=D.documentElement.clientWidth;if(w>c+2)D.body.style.zoom=Math.max(.45,c/w);fr.style.height=Math.ceil(D.body.getBoundingClientRect().height+28)+'px'};
+  fit();D.querySelectorAll('img').forEach(i=>{if(!i.complete)i.onload=fit});D.fonts?.ready.then(fit);let w=fr.clientWidth;new ResizeObserver(()=>{if(fr.clientWidth!==w){w=fr.clientWidth;fit()}}).observe(fr)};
+ /* サーバーの広告挿入が反応しないよう、head などのタグ名は変数で組み立てる */
+ const H='head',T='html';
+ fr.srcdoc=`<!DOCTYPE ${T}><${T}><${H}><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><style>html{overflow-y:hidden}body{font:16px/1.6 sans-serif;margin:12px 16px;color:#17292b;overflow-wrap:break-word;height:auto!important}img{max-width:100%}@media(max-width:640px){div,table,td,p,img,center,section{max-width:100%!important;min-width:0!important}img{height:auto!important}}</style>${[...d.head.querySelectorAll('style')].map(x=>x.outerHTML).join('')}</${H}>${d.body.outerHTML}</${T}>`;
+}
+
+/* ---------- 作成・送信 ---------- */
+let draft={},files=[],sending=false,base='';
+const snap=()=>['cto','ccc','cbcc','csub','cbody'].map(i=>$(i).value).join('\0')+files.length;
+function compose(o={}){
+ if(!accounts.length)return openSettings(true);
+ $('cfrom').replaceChildren(...accounts.map(a=>el('option',{value:a.email,textContent:a.email})));
+ $('cfrom').value=o.from||cur||accounts[0].email;$('cfrom').disabled=!!o.threadId;
+ $('cto').value=o.to||'';$('ccc').value=o.cc||'';$('cbcc').value='';$('csub').value=o.sub||'';$('cbody').value=o.body||'';
+ files=o.files||[];draft=o;drawAtt();base=snap();
+ if($('comp').hidden)history.pushState({c:1},'');
+ $('comp').hidden=false;$('fab').hidden=true;$('comp').scrollTop=0;
+ const t=o.to?$('cbody'):$('cto');t.focus();if(o.to)t.setSelectionRange(0,0);
+}
+async function reply(k){
+ const m=open.ref,f=open.full,b=open.body,me=new Set(accounts.map(a=>a.email.toLowerCase()));
+ const full=x=>x.name?`"${x.name.replace(/["\\]/g,'')}" <${x.mail}>`:x.mail,txt=b.text??toText(b.html||'');
+ const mine=me.has((addrs(hdr(f,'From'))[0]?.mail||'').toLowerCase());
+ const id=ph(f.payload,'Message-ID'),o={from:m.acc},when=new Date(m.date).toLocaleString('ja-JP',{dateStyle:'medium',timeStyle:'short'});
+ if(k==='f'){
+  o.sub=/^fwd?:/i.test(m.sub)?m.sub:'Fwd: '+m.sub;
+  o.body=`\n\n---------- 転送メッセージ ----------\n差出人: ${hdr(f,'From')}\n日時: ${when}\n件名: ${m.sub}\n宛先: ${hdr(f,'To')}\n\n${txt}`;
+  if(b.att.reduce((s,x)=>s+x.size,0)<=MAXATT)o.files=await Promise.all(b.att.map(async x=>({name:x.name,type:x.type,data:await x.get()})));
+  else toast('添付ファイルが大きいため、転送には付けていません');
+ }else{
+  const to=mine?addrs(hdr(f,'To')):addrs(hdr(f,'Reply-To')||hdr(f,'From'));
+  o.to=to.map(full).join(', ');
+  if(k==='a'){const s=new Set([...me,...to.map(x=>x.mail.toLowerCase())]);o.cc=[...(mine?[]:addrs(hdr(f,'To'))),...addrs(hdr(f,'Cc'))].filter(x=>{const y=x.mail.toLowerCase();return !s.has(y)&&s.add(y)}).map(full).join(', ')}
+  o.sub=/^re:/i.test(m.sub)?m.sub:'Re: '+m.sub;o.threadId=m.threadId;o.irt=id;o.refs=(ph(f.payload,'References')+' '+id).trim();
+  o.body=`\n\n${when} ${names(hdr(f,'From'))}:\n`+txt.trimEnd().split(/\r?\n/).map(x=>'> '+x).join('\n');
+ }
+ compose(o);
+}
+function toText(h){const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('style,script,title').forEach(x=>x.remove());d.querySelectorAll('br').forEach(x=>x.replaceWith('\n'));d.querySelectorAll('p,div,tr,li,h1,h2,h3').forEach(x=>x.append('\n'));return d.body.textContent.replace(/[ \t\u00a0]+/g,' ').replace(/\n\s*\n\s*\n+/g,'\n\n').trim()}
+function drawAtt(){$('catt').hidden=!files.length;$('catt').replaceChildren(...files.map((f,i)=>el('button',{type:'button',textContent:`${f.name}（${size(f.data.length)}）　外す`,onclick(){files.splice(i,1);drawAtt()}})))}
+const enc=new TextEncoder();
+function encHead(s){s=s.replace(/[\r\n]+/g,' ');if(/^[\x20-\x7e]*$/.test(s))return s;const w=[];let c='';for(const ch of s){if(enc.encode(c+ch).length>42){w.push(c);c=''}c+=ch}w.push(c);return w.map(x=>'=?UTF-8?B?'+b64(enc.encode(x))+'?=').join('\r\n ')}
+const encAddr=s=>addrs(s.replace(/[\r\n]+/g,' ').replace(/[、;；，]/g,',')).map(x=>x.name?(/^[\x20-\x7e]*$/.test(x.name)?`"${x.name.replace(/["\\]/g,'')}"`:encHead(x.name))+` <${x.mail}>`:x.mail).join(',\r\n ');
+const wrap=s=>s.replace(/.{76}/g,'$&\r\n');
+function build(o){
+ const clean=s=>s.replace(/[\r\n]+/g,' '),h=['MIME-Version: 1.0'];
+ for(const k of ['To','Cc','Bcc'])if(o[k])h.push(k+': '+encAddr(o[k]));
+ h.push('Subject: '+encHead(o.sub));
+ if(o.irt)h.push('In-Reply-To: '+clean(o.irt),'References: '+clean(o.refs).split(/\s+/).join('\r\n '));
+ const text='Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n'+wrap(b64(enc.encode(o.body.replace(/\r?\n/g,'\r\n'))))+'\r\n';
+ if(!o.files.length)return h.join('\r\n')+'\r\n'+text;
+ const bd='=_mg_'+Date.now().toString(36)+Math.random().toString(36).slice(2);
+ return h.join('\r\n')+`\r\nContent-Type: multipart/mixed; boundary="${bd}"\r\n\r\n--${bd}\r\n${text}`+o.files.map(f=>{const u=encodeURIComponent(f.name).replace(/['()*!]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+  return `--${bd}\r\nContent-Type: ${/^[\w.+-]+\/[\w.+-]+$/.test(f.type)?f.type:'application/octet-stream'}\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename*=UTF-8''${u}\r\n\r\n${wrap(b64(f.data))}\r\n`}).join('')+`--${bd}--\r\n`;
+}
+$('comp').onsubmit=async e=>{
+ e.preventDefault();if(sending)return;
+ const a=acc($('cfrom').value),o={To:$('cto').value.trim(),Cc:$('ccc').value.trim(),Bcc:$('cbcc').value.trim(),sub:$('csub').value,body:$('cbody').value,files,irt:draft.irt,refs:draft.refs};
+ const all=[o.To,o.Cc,o.Bcc].flatMap(s=>addrs(s.replace(/[、;；，]/g,',')));
+ if(!all.length)return toast('宛先を入れてください');
+ if(all.length>500)return toast('宛先が'+all.length+'件あります。1通の上限は合計500件です');
+ const bad=all.find(x=>!/^[^\s@<>,]+@[^\s@<>,]+\.[^\s@<>,]+$/.test(x.mail));if(bad)return toast('アドレスの形が正しくありません：'+bad.mail);
+ if(!live(a))return toast(a.email+' が未接続です。上の「再接続」を押してください');
+ if(!o.sub.trim()&&!confirm('件名がありません。このまま送信しますか？'))return;
+ sending=true;$('cs').disabled=true;$('cs').textContent='送信中…';
+ try{await api(a,'messages/send',{raw:b64(enc.encode(build(o))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),...(draft.threadId?{threadId:draft.threadId}:{})});
+  base=snap();history.back();toast(a.email+' から送信しました');if(folder==='SENT')refresh();
+ }catch(x){toast(x.message==='通信できませんでした'?'通信が切れました。送信済みを確認してから、もう一度送ってください':'送信できませんでした。'+x.message)}
+ sending=false;$('cs').disabled=false;$('cs').textContent='送信';
+};
+$('comp').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()};
+$('cx').onclick=()=>history.back();
+$('ca').onclick=()=>$('cf').click();
+$('cf').onchange=async e=>{for(const f of e.target.files){if(files.reduce((s,x)=>s+x.data.length,0)+f.size>MAXATT){toast('添付は合計3MBまでです：'+f.name);continue}files.push({name:f.name,type:f.type,data:new Uint8Array(await f.arrayBuffer())})}e.target.value='';drawAtt()};
+
+/* ---------- 画面の開閉（スマホの戻るボタン対応） ---------- */
+function hideRead(){open=null;openSeq++;$('read').hidden=true;$('read').replaceChildren();drawList()}
+function closeRead(){if(open)history.back()}
+/* 一覧を切り替えたとき、開いているメールが一覧を隠していれば閉じる */
+function toList(all){if(open&&$('comp').hidden&&(all||getComputedStyle($('read')).position==='absolute'))closeRead()}
+addEventListener('popstate',()=>{
+ if(!$('comp').hidden){
+  if(sending||(snap()!==base&&!confirm('書きかけのメールを破棄しますか？'))){history.pushState({c:1},'');return}
+  $('comp').hidden=true;$('fab').hidden=false;files=[];
+ }else if(open)hideRead();
+});
+addEventListener('beforeunload',e=>{if(!$('comp').hidden&&snap()!==base)e.preventDefault()});
+function toast(t,b,f){clearTimeout(timer);const T=$('toast');T.replaceChildren(el('span',{textContent:t}),b?el('button',{textContent:b,onclick:async()=>{T.hidden=true;try{await f()}catch(e){toast(e.message)}}}):'');($('gdlg').open?$('gdlg'):$('dlg').open?$('dlg'):document.body).append(T);T.hidden=false;timer=setTimeout(()=>T.hidden=true,b?8000:6000)}
+
+/* ---------- 宛先グループ（この端末のブラウザにだけ保存） ---------- */
+let demoG=[{name:'見本の会',list:[{name:'山田 花子',mail:'hanako@example.net'},{name:'佐藤 一郎',mail:'sato@example.net'},{name:'',mail:'suzuki@example.net'}]}],picking=false;
+const isMail=x=>/^[^\s@<>,"]+@[^\s@<>,"]+\.[^\s@<>,"]+$/.test(x);
+const groups=()=>DEMO?demoG:store.get(localStorage,'gm_groups',[]);
+function setGroups(g){g.sort((a,b)=>a.name.localeCompare(b.name,'ja'));if(DEMO){demoG=g;return true}try{localStorage.setItem('gm_groups',JSON.stringify(g));return true}catch{toast('この端末に保存できませんでした');return false}}
+const showAddr=x=>x.name?`"${x.name}" <${x.mail}>`:x.mail;
+/* 1行に1人（名前とアドレスの順は自由、Excelからの貼り付け可）。1行に複数ならカンマ区切り */
+function parseList(t){
+ const ok=[],bad=[],seen=new Set();
+ for(const line of t.replace(/[＜]/g,'<').replace(/[＞]/g,'>').replace(/＠/g,'@').split(/\r?\n/)){
+  const n=(line.match(/@/g)||[]).length;
+  for(const p of n>1?line.split(/[,、，;；]/):[line]){
+   if(!p.trim())continue;
+   const m=p.match(/[^\s<>",、，;；:：()（）]+@[^\s<>",、，;；:：()（）]+/);
+   if(!m||!isMail(m[0])){bad.push(p.trim());continue}
+   const k=m[0].toLowerCase();if(seen.has(k))continue;seen.add(k);
+   ok.push({mail:m[0],name:p.replace(m[0],' ').replace(/[<>",、，;；:：\\]|\(\s*\)|（\s*）/g,' ').replace(/\s+/g,' ').trim()});
+  }}
+ return{ok,bad};
+}
+const fillG=(...k)=>$('gbox').replaceChildren(...k.filter(x=>x!=null));
+function openGroups(pick){picking=pick;drawGroups();$('gdlg').showModal();$('gdlg').scrollTop=0}
+function drawGroups(){
+ const g=groups(),B=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
+ fillG(el('h2',{textContent:picking?'グループを宛先に入れる':'連絡先'}),
+  picking?el('p',{className:'hint',textContent:'Bccに入れると、受け取った人どうしのアドレスは見えません。'}):null,
+  ...(g.length?g.map((x,i)=>el('div',{className:'gr'},el('b',{textContent:x.name}),`　${x.list.length}人`,
+   el('div',{className:'hint',textContent:x.list.slice(0,4).map(y=>y.name||y.mail).join('、')+(x.list.length>4?' ほか':'')}),
+   el('div',{className:'btns'},...(picking?[B('Bccに入れる',()=>putGroup(x,'cbcc'),'pri'),B('宛先に入れる',()=>putGroup(x,'cto')),B('Ccに入れる',()=>putGroup(x,'ccc'))]:[]),picking?B('人を選ぶ',()=>pickPeople(x)):B('編集',()=>editGroup(i)))))
+   :[el('p',{textContent:'まだ登録がありません。'})]),
+  el('div',{className:'btns'},B('1人を登録',addPerson,picking?'':'pri'),B('新しいグループ',()=>editGroup(-1)),B('閉じる',()=>$('gdlg').close())),
+  ...(picking?[]:[el('p',{className:'hint',textContent:'登録内容はこの端末にだけ保存されます。別の端末で使うときは、書き出したExcelファイルをその端末で読み込んでください。'}),
+   el('div',{className:'btns'},B('Excelから読み込む',()=>$('gfile').click()),g.length?B('Excelに書き出す',()=>saveXlsx(groups(),'mail-groups.xlsx')):B('Excelのひな形',()=>saveXlsx([{name:'写真クラブ',list:[{name:'山田 花子',mail:'hanako@example.com'},{name:'佐藤 一郎',mail:'sato@example.com'}]}],'mail-hinagata.xlsx')))]));
+}
+function putGroup(x,id){
+ const have=new Set(['cto','ccc','cbcc'].flatMap(i=>addrs($(i).value)).map(y=>y.mail.toLowerCase()));
+ const add=x.list.filter(y=>!have.has(y.mail.toLowerCase())),old=$(id).value.trim().replace(/[,、，]\s*$/,'');
+ $(id).value=[old,...add.map(showAddr)].filter(Boolean).join(', ');
+ const self=id==='cbcc'&&!$('cto').value.trim();if(self)$('cto').value=$('cfrom').value;
+ $('gdlg').close();const dup=x.list.length-add.length;
+ toast(`${x.name}の${add.length}人を${{cto:'宛先',ccc:'Cc',cbcc:'Bcc'}[id]}に入れました`+(dup?`（${dup}人は入力済み）`:'')+(self?'。宛先は自分にしました':''));
+}
+function addPerson(){
+ const g=groups(),F=(l,p)=>[el('h3',{textContent:l}),p],nm=el('input',{placeholder:'例：山田 花子（省略可）','aria-label':'名前'}),ml=el('input',{type:'email',placeholder:'例：hanako@example.com','aria-label':'メールアドレス',autocapitalize:'off'}),
+  sel=el('select',{'aria-label':'グループ'},...g.map(x=>el('option',{value:x.name,textContent:x.name})),el('option',{value:'',textContent:'新しいグループを作る'})),
+  ng=el('input',{value:g.length?'':'連絡先','aria-label':'新しいグループ名',placeholder:'新しいグループ名'});
+ const sw=()=>ng.hidden=!!sel.value;sel.onchange=sw;sw();
+ const save=more=>()=>{
+  const mail=ml.value.trim().replace(/＠/g,'@'),name=nm.value.replace(/[<>",\\]/g,' ').replace(/\s+/g,' ').trim(),n=sel.value||ng.value.trim();
+  if(!isMail(mail))return toast('メールアドレスを確認してください');
+  if(!n)return toast('グループ名を入れてください');
+  let x=g.find(y=>y.name===n);if(!x)g.push(x={name:n,list:[]});
+  const o=x.list.find(y=>y.mail.toLowerCase()===mail.toLowerCase());
+  if(o){if(name)o.name=name}else x.list.push({name,mail});
+  if(!setGroups(g))return;
+  if(more){addPerson();$('gbox').querySelector('select').value=n;$('gbox').querySelector('select').onchange()}else drawGroups();
+  toast(`${name||mail}を「${n}」に${o?'上書き':'登録'}しました`);
+ };
+ fillG(el('h2',{textContent:'1人を登録'}),...F('名前',nm),...F('メールアドレス',ml),...F('グループ',sel),ng,
+  el('div',{className:'btns'},el('button',{className:'pri',textContent:'登録',onclick:save(false)}),el('button',{textContent:'登録して続ける',onclick:save(true)}),el('button',{textContent:'やめる',onclick:drawGroups})));
+ nm.focus();
+}
+function editGroup(i){
+ const g=groups(),x=g[i]||{name:'',list:[]};
+ const nm=el('input',{value:x.name,placeholder:'例：写真クラブ','aria-label':'グループ名'}),
+  ta=el('textarea',{value:x.list.map(y=>y.name?`${y.name} <${y.mail}>`:y.mail).join('\n'),placeholder:'山田 花子 <hanako@example.com>\nsato@example.com','aria-label':'メールアドレス',spellcheck:false});
+ fillG(el('h2',{textContent:i<0?'新しいグループ':'グループの編集'}),el('h3',{textContent:'グループ名'}),nm,el('h3',{textContent:'メールアドレス'}),el('p',{className:'hint',textContent:'1行に1人ずつ入れます。名前は省略できます。Excelの「名前・アドレス」の列も貼り付けられます。'}),ta,
+  el('div',{className:'btns'},el('button',{className:'pri',textContent:'保存',onclick(){
+   const n=nm.value.trim(),r=parseList(ta.value);
+   if(!n)return toast('グループ名を入れてください');
+   if(g.some((y,k)=>k!==i&&y.name===n))return toast('同じ名前のグループがあります');
+   if(r.bad.length)return toast('アドレスを確認してください：'+r.bad[0]);
+   if(!r.ok.length)return toast('メールアドレスを入れてください');
+   if(i<0)g.push({name:n,list:r.ok});else g[i]={name:n,list:r.ok};
+   if(setGroups(g)){drawGroups();toast(`「${n}」を${r.ok.length}人で保存しました`)}}}),
+   el('button',{textContent:'やめる',onclick:drawGroups}),
+   i<0?null:el('button',{textContent:'このグループを削除',onclick(){if(confirm(`「${x.name}」を削除しますか？`)){g.splice(i,1);setGroups(g);drawGroups()}}})));
+ nm.focus();
+}
+function pickPeople(x){
+ const cs=x.list.map(y=>{const c=el('input',{type:'checkbox'});c.y=y;return c}),
+  go=id=>()=>{const l=cs.filter(c=>c.checked).map(c=>c.y);if(!l.length)return toast('人を選んでください');putGroup({name:x.name,list:l},id)},
+  B=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
+ fillG(el('h2',{textContent:x.name+'から選ぶ'}),
+  el('div',{className:'btns'},B('宛先に入れる',go('cto'),'pri'),B('Ccに入れる',go('ccc')),B('Bccに入れる',go('cbcc')),B('戻る',drawGroups)),
+  ...cs.map(c=>el('label',{className:'pk'},c,el('span',{textContent:c.y.name?`${c.y.name}　${c.y.mail}`:c.y.mail}))));
+ $('gdlg').scrollTop=0;
+}
+/* ---------- Excel（.xlsx）の読み書き：外部の部品は使わず、ブラウザの機能だけで処理する ---------- */
+async function unzip(b){
+ const v=new DataView(b.buffer,b.byteOffset,b.length),td=new TextDecoder(),out={};let e=b.length-22;
+ while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+ if(e<0)throw Error('zip');
+ let p=v.getUint32(e+16,true);
+ for(let n=v.getUint16(e+10,true);n--;){
+  const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),o=v.getUint32(p+42,true),name=td.decode(b.subarray(p+46,p+46+nl)),at=o+30+v.getUint16(o+26,true)+v.getUint16(o+28,true),d=b.subarray(at,at+cs);
+  out[name.replace(/\\/g,'/').replace(/^\//,'')]=async()=>td.decode(m?await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer():d);
+  p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+ }
+ return out;
+}
+async function readXlsx(b){
+ const z=await unzip(b),xml=async f=>new DOMParser().parseFromString(await z[f](),'application/xml'),tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+ /* ふりがな（rPh）は本文に混ぜない */
+ const text=n=>tags(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('').replace(/_x000D_/g,'');
+ const wb=await xml('xl/workbook.xml'),rel={};
+ for(const x of tags(await xml('xl/_rels/workbook.xml.rels'),'Relationship')){const t=x.getAttribute('Target');rel[x.getAttribute('Id')]={f:t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,''),t:x.getAttribute('Type')}}
+ const sf=Object.values(rel).find(x=>/sharedStrings$/.test(x.t))?.f,ss=sf&&z[sf]?tags(await xml(sf),'si').map(text):[],out=[];
+ for(const sh of tags(wb,'sheet')){
+  if(/hidden/i.test(sh.getAttribute('state')||''))continue;
+  const f=rel[[...sh.attributes].find(x=>x.localName==='id'&&x.name!=='id')?.value]?.f;if(!z[f]||!/sheet/i.test(f))continue;
+  const rows=tags(await xml(f),'row').map(r=>{const o=[];let i=0;for(const c of tags(r,'c')){
+   const ref=(c.getAttribute('r')||'').match(/^[A-Z]+/);if(ref)i=[...ref[0]].reduce((n,x)=>n*26+x.charCodeAt(0)-64,0)-1;
+   const t=c.getAttribute('t'),v=tags(c,'v')[0]?.textContent??'';o[i++]=t==='s'?ss[+v]||'':t==='inlineStr'?text(c):v}
+   return Array.from(o,x=>(x||'').normalize('NFC').trim())}).filter(r=>r.some(Boolean));
+  out.push({name:sh.getAttribute('name')||'',rows});
+ }
+ return out;
+}
+function zip(files){
+ const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0}),crc=u=>{let c=~0;for(const x of u)c=T[(c^x)&255]^(c>>>8);return ~c>>>0};
+ const parts=[],dir=[];let at=0,dl=0;
+ for(const[n,t]of files){
+  const N=enc.encode(n),D=enc.encode(t),h=(sig,extra)=>{const u=new Uint8Array((extra?46:30)+N.length),v=new DataView(u.buffer);let o=4;v.setUint32(0,sig,true);if(extra){v.setUint16(4,20,true);o=6}
+   v.setUint16(o,20,true);v.setUint16(o+2,0x800,true);v.setUint16(o+8,0x5c21,true);v.setUint32(o+10,crc(D),true);v.setUint32(o+14,D.length,true);v.setUint32(o+18,D.length,true);v.setUint16(o+22,N.length,true);if(extra)v.setUint32(42,at,true);u.set(N,extra?46:30);return u};
+  const c=h(0x02014b50,true),l=h(0x04034b50,false);dir.push(c);dl+=c.length;parts.push(l,D);at+=l.length+D.length;
+ }
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,dl,true);e.setUint32(16,at,true);
+ return new Blob([...parts,...dir,e.buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function saveXlsx(g,file){
+ const m=new Map();
+ for(const x of g)for(const y of x.list){const k=y.mail.toLowerCase()+'\0'+y.name;m.has(k)?m.get(k)[2].push(x.name):m.set(k,[y.name,y.mail,[x.name]])}
+ const rows=[['名前','メールアドレス','グループ'],...[...m.values()].map(v=>[v[0],v[1],v[2].join(';')])];
+ const x=v=>v.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',S='http://schemas.openxmlformats.org/',M=S+'spreadsheetml/2006/main',R=S+'officeDocument/2006/relationships',P=S+'package/2006/',A='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ const sheet=rows.map((r,i)=>`<row r="${i+1}">`+r.map((v,j)=>v?`<c r="${'ABC'[j]}${i+1}" t="inlineStr" s="${i?0:1}"><is><t xml:space="preserve">${x(v)}</t></is></c>`:'').join('')+'</row>').join('');
+ const blob=zip([
+  ['[Content_Types].xml',`${H}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${A}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${A}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${A}styles+xml"/></Types>`],
+  ['_rels/.rels',`${H}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ['xl/workbook.xml',`${H}<workbook xmlns="${M}" xmlns:r="${R}"><sheets><sheet name="宛先" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+  ['xl/_rels/workbook.xml.rels',`${H}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+  ['xl/styles.xml',`${H}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="游ゴシック"/></font><font><b/><sz val="11"/><name val="游ゴシック"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCEBEA"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="標準" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+  ['xl/worksheets/sheet1.xml',`${H}<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="2" width="36" customWidth="1"/><col min="3" max="3" width="30" customWidth="1"/></cols><sheetData>${sheet}</sheetData></worksheet>`]]);
+ const u=URL.createObjectURL(blob);el('a',{href:u,download:file}).click();setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+/* シートごとに読み、グループの列がないシートが複数あればシート名をグループ名にする */
+function readSheets(sh){
+ const rs=sh.map(x=>({n:x.name,c:readRows(x.rows)})).filter(x=>x.c);if(!rs.length)return null;
+ const m=new Map(),out={groups:[],none:[],bad:[],people:0},ppl=new Set(),add=(n,l)=>{if(!m.has(n))m.set(n,new Map());for(const y of l){const k=y.mail.toLowerCase();if(!m.get(n).has(k))m.get(n).set(k,y)}};
+ for(const{n,c}of rs){for(const g of c.groups)add(g.name,g.list);if(c.none.length){if(rs.length>1&&!c.groups.length)add(n,c.none);else out.none.push(...c.none)}out.bad.push(...c.bad)}
+ out.groups=[...m].map(([name,l])=>({name,list:[...l.values()]}));
+ for(const y of[...out.none,...out.groups.flatMap(g=>g.list)])ppl.add(y.mail.toLowerCase());out.people=ppl.size;return out;
+}
+function csvRows(t){
+ const d=t.split(/\r?\n/,1)[0],sep=['\t',';',','].reduce((a,c)=>d.split(c).length>d.split(a).length?c:a,','),rows=[];let row=[],c='',q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch==='"'&&!c.trim()){q=true;c=''}
+  else if(ch===sep){row.push(c);c=''}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);rows.push(row);row=[];c=''}
+  else c+=ch}
+ row.push(c);rows.push(row);
+ return rows.map(r=>r.map(x=>x.normalize('NFC').trim())).filter(r=>r.some(Boolean));
+}
+function readRows(rows){
+ if(!rows.length)return null;
+ const fix=v=>(v||'').replace(/＠/g,'@').replace(/^mailto:/i,'').replace(/^.*<([^<>]+)>$/,'$1').trim(),n=Math.max(...rows.map(r=>r.length)),hit=Array(n).fill(0);
+ for(const r of rows)r.forEach((v,i)=>{if(isMail(fix(v)))hit[i]++});
+ const M=hit.indexOf(Math.max(...hit));if(!hit[M])return null;
+ /* 表の上に題名などがあっても見出しの行を探す */
+ const first=rows.findIndex(r=>isMail(fix(r[M])));let hi=rows.slice(0,first).findIndex(r=>r.filter(Boolean).length>1&&r.some(v=>/メール|mail|アドレス|名前|氏名|^name$|グループ|group/i.test(v)));
+ if(hi<0)hi=first-1;const head=hi<0?null:rows[hi];rows=rows.slice(hi+1);
+ const find=x=>head?head.findIndex((h,i)=>i!==M&&x.test(h)):-1;
+ let G=find(/グループ|group|label|ラベル|分類|区分/i),N=find(/^(お?名前|氏名|会員名|宛名|姓名|name|full ?name|display ?name|表示名)$/i),L=find(/^(姓|苗字|名字|last ?name|family ?name)$/i),F=find(/^(名|first ?name|given ?name)$/i);
+ if(/^e-?mail.*label/i.test(head?.[G]||''))G=head.findIndex(h=>/^(labels?|group.*)$/i.test(h));
+ if(N<0&&L<0&&F<0){const o=[...Array(n).keys()].filter(i=>i!==M&&i!==G);
+  /* 見出しのない表は「名前・アドレス・グループ」の並びとみなす */
+  if(!head){N=o[0]??-1;if(G<0)G=o[1]??-1}else N=o.find(i=>/名|name/i.test(head[i])&&!/ふり|フリ|かな|カナ|会社|組織|部署|company|phonetic/i.test(head[i]))??-1}
+ const m=new Map(),bad=[],none=[],seen=new Set();let people=new Set();
+ for(const r of rows){
+  const mail=fix(r[M]);
+  if(!isMail(mail)){bad.push(r.filter(Boolean).slice(0,3).join('、'));continue}
+  const k=mail.toLowerCase();people.add(k);
+  const name=((N>=0&&r[N])||[r[L],r[F]].filter(Boolean).join(' ')).replace(/[<>",\\\r\n]/g,' ').replace(/\s+/g,' ').trim(),y={name,mail};
+  const gs=(G>=0?r[G]||'':'').split(/:::|[;；、\n]/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('* '));
+  if(!gs.length){if(!seen.has(k)){seen.add(k);none.push(y)}continue}
+  for(const g of gs){if(!m.has(g))m.set(g,new Map());if(!m.get(g).has(k))m.get(g).set(k,y)}
+ }
+ return{groups:[...m].map(([name,l])=>({name,list:[...l.values()]})),none,bad,people:people.size};
+}
+function previewCsv(c,file){
+ const old=groups(),nm=el('input',{value:c.groups.length?'グループなし':file.replace(/\.[^.]+$/,'').trim()||'読み込み','aria-label':'グループ名'});
+ const dup=c.groups.filter(x=>old.some(y=>y.name===x.name)).length,B=(t,f,k='')=>el('button',{type:'button',textContent:t,onclick:f,className:k});
+ const save=rep=>()=>{
+  const inn=c.groups.map(x=>({name:x.name,list:[...x.list]}));
+  if(c.none.length){const n=nm.value.trim();if(!n)return toast('グループ名を入れてください');const t=inn.find(x=>x.name===n);if(t){const h=new Set(t.list.map(y=>y.mail.toLowerCase()));t.list.push(...c.none.filter(y=>!h.has(y.mail.toLowerCase())))}else inn.push({name:n,list:c.none})}
+  const m=new Map(groups().map(x=>[x.name,x]));
+  for(const x of inn){const o=m.get(x.name);if(!o||rep){m.set(x.name,x);continue}
+   const l=new Map(o.list.map(y=>[y.mail.toLowerCase(),y]));for(const y of x.list){const k=y.mail.toLowerCase();if(!l.has(k)||y.name)l.set(k,y)}m.set(x.name,{name:x.name,list:[...l.values()]})}
+  if(setGroups([...m.values()])){drawGroups();toast(`${c.people}人、${inn.length}グループを読み込みました`)}
+ };
+ fillG(el('h2',{textContent:'読み込む内容の確認'}),el('p',{textContent:`${file}：${c.people}人`}),
+  ...c.groups.map(x=>el('div',{className:'gr'},el('b',{textContent:x.name}),`　${x.list.length}人`,el('div',{className:'hint',textContent:x.list.slice(0,4).map(y=>y.name||y.mail).join('、')+(x.list.length>4?' ほか':'')}))),
+  c.none.length?el('div',{className:'gr'},el('p',{textContent:(c.groups.length?'グループが書かれていない':'グループの列がないため、')+`${c.none.length}人を、次の名前のグループに入れます`}),nm,el('div',{className:'hint',textContent:c.none.slice(0,4).map(y=>y.name||y.mail).join('、')+(c.none.length>4?' ほか':'')})):null,
+  c.bad.length?el('p',{className:'hint',textContent:`アドレスが正しくない${c.bad.length}行は読み込みません：${c.bad.slice(0,5).join(' ／ ')}${c.bad.length>5?' ほか':''}`}):null,
+  dup?el('p',{textContent:`同じ名前のグループが${dup}件あります。今の人を残して追加するか、ファイルの内容に置き換えるかを選んでください。`}):null,
+  el('div',{className:'btns'},B(dup?'追加する':'読み込む',save(false),'pri'),dup?B('置き換える',save(true)):null,B('やめる',drawGroups)));
+ $('gdlg').scrollTop=0;
+}
+$('gfile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  const b=new Uint8Array(await f.arrayBuffer());
+  if(b[0]===0xD0&&b[1]===0xCF)return toast('古い形式（.xls）かパスワード付きのファイルです。Excelで開き、パスワードなしの .xlsx 形式で保存し直してください');
+  const xl=b[0]===0x50&&b[1]===0x4B,t=xl?'':b[0]===255&&b[1]===254?new TextDecoder('utf-16le').decode(b):decode(b,'shift_jis');
+  let c;
+  if(t.trimStart().startsWith('{')){const j=JSON.parse(t);c={groups:j.groups.map(x=>({name:String(x.name),list:x.list.filter(y=>isMail(String(y.mail))).map(y=>({mail:String(y.mail),name:String(y.name||'').replace(/[<>",\\\r\n]/g,' ').trim()}))})),none:[],bad:[]};c.people=new Set(c.groups.flatMap(x=>x.list.map(y=>y.mail.toLowerCase()))).size}
+  else c=xl?readSheets(await readXlsx(b)):readRows(csvRows(t));
+  if(!c||!c.people)return toast('メールアドレスの列が見つかりませんでした');
+  previewCsv(c,f.name);
+ }catch{toast('このファイルは読み込めませんでした')}
+};
+$('cg').onclick=()=>openGroups(true);
+$('gopen').onclick=()=>openGroups(false);
+
+/* ---------- 設定 ---------- */
+function openSettings(g){$('cid').value=clientId();$('cid').disabled=!!CLIENT_ID;$('org').textContent=location.protocol==='file:'?'（サーバーに置いて開くと、ここに表示されます）':location.origin;$('guide').open=!!g&&!clientId();renderSettings();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+function renderSettings(){
+ $('dacc').replaceChildren(...accounts.map(a=>el('div',{className:'ac'},el('span',{className:'dot',c:a.color}),el('span',{textContent:a.email}),
+  el('button',{textContent:'外す',onclick(){if(!confirm(a.email+' をこの端末の一覧から外しますか？（メールは消えません）'))return;
+   if(!DEMO&&live(a)&&window.google)google.accounts.oauth2.revoke(a.token,()=>{});
+   accounts=accounts.filter(x=>x!==a);accounts.forEach((x,i)=>x.color=COLORS[i%8]);delete lists[a.email];delete unread[a.email];if(cur===a.email)cur='';saveAccounts();renderSettings();draw()}}))));
+ $('add').disabled=DEMO;$('demo').hidden=DEMO;
+}
+$('set').onclick=()=>openSettings();$('dclose').onclick=()=>$('dlg').close();
+$('add').onclick=()=>connect();
+$('demo').onclick=()=>location.replace(location.pathname+'?demo');
+$('cidsave').onclick=()=>{const v=$('cid').value.trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v))return toast('クライアントIDの形が違います（末尾が .apps.googleusercontent.com のものです）');store.set(localStorage,'gm_cid',v);toast('保存しました。続けてアカウントを追加してください')};
+$('reload').onclick=()=>{$('list').scrollTop=0;refresh(true)};
+$('fab').onclick=()=>compose();
+$('view').onclick=()=>{toList(true);split=!split;store.set(localStorage,'gm_split',split);draw()};
+/* 一覧と本文の幅の調整 */
+{const S=$('split'),L=$('list');
+ const set=(w,keep)=>{if(w)L.style.setProperty('--lw',Math.round(w)+'px');else L.style.removeProperty('--lw');const n=Math.round(L.getBoundingClientRect().width);S.setAttribute('aria-valuenow',n);S.setAttribute('aria-valuemin',260);S.setAttribute('aria-valuemax',Math.max(260,L.parentNode.clientWidth-380));if(keep)store.set(localStorage,'gm_listw',w?n:null)};
+ let d=0,on=false;
+ S.onpointerdown=e=>{if(e.button)return;e.preventDefault();S.focus({preventScroll:true});on=true;d=e.clientX-L.getBoundingClientRect().right;S.setPointerCapture(e.pointerId);S.className='on';document.body.classList.add('drag')};
+ S.onpointermove=e=>{if(on)set(e.clientX-d-L.getBoundingClientRect().left)};
+ S.onpointerup=S.onpointercancel=()=>{if(!on)return;on=false;S.className='';document.body.classList.remove('drag');set(L.getBoundingClientRect().width,true)};
+ S.ondblclick=()=>set(0,true);
+ S.onkeydown=e=>{const k={ArrowLeft:-20,ArrowRight:20}[e.key];if(k){e.preventDefault();set(L.getBoundingClientRect().width+k,true)}};
+ set(+store.get(localStorage,'gm_listw',0)||0);
+}
+$('sf').onsubmit=e=>{e.preventDefault();toList();query=$('q').value.trim();$('q').blur();refresh(true)};
+$('q').oninput=()=>{if(!$('q').value&&query){query='';refresh(true)}};
+setInterval(()=>{drawMsgs();if(document.hidden||(open&&getComputedStyle($('read')).position==='absolute')||!$('comp').hidden||$('list').scrollTop>200||[...document.querySelectorAll('.in')].some(x=>x.scrollTop>200)||Object.values(lists).some(L=>L.busy))return;refresh()},180000);
+
+/* ---------- 見本データ ---------- */
+let D={};
+function initDemo(){
+ DEMO=true;const u=s=>b64(enc.encode(s)).replace(/\+/g,'-').replace(/\//g,'_'),now=Date.now();
+ accounts=['watashi@example.com','shigoto@example.com','shumi@example.com'].map((e,i)=>({email:e,color:COLORS[i]}));
+ const T=[[['山田 花子','hanako@example.net','年末の集まりについて','こんにちは。\n\n12月28日の集まりは18時からに決まりました。\n場所の地図はこちらです。\nhttps://example.com/map\n\n山田'],['図書館','library@example.org','予約の本が用意できました','ご予約の本を1週間お取り置きします。'],['写真クラブ','photo@example.net','撮影会の写真','写真を添付します。',1]],
+  [['佐藤 一郎','sato@example.net','会議資料の確認のお願い','お疲れさまです。\n添付の資料をご確認ください。\n\n佐藤',1],['総務','soumu@example.net','年末年始の休業日','12月29日から1月4日まで休業です。']],
+  [['旅の便り','news@example.org','冬の温泉特集','<div style="width:700px"><h2 style="color:#b3431e">冬の温泉特集</h2><p>湯けむりの宿を<b>5つ</b>ご紹介します。</p><img src="https://example.com/a.png" width="600" height="120" alt="宿の写真"><p><a href="https://example.com/">詳しく見る</a></p><script>parent.HACK=1<\/script></div>',2],['お城めぐりの会','shiro@example.org','春の見学会','4月の見学会の参加者を募集します。']]];
+ accounts.forEach((a,i)=>{D[a.email]=[];for(let k=0;k<130;k++){const s=T[i][k%T[i].length],n=k>=T[i].length;
+  const body=s[4]===2?{mimeType:'text/html',body:{data:u(s[3])}}:{mimeType:'text/plain',body:{data:u(s[3])}};
+  D[a.email].push({id:i+'-'+k,threadId:'t'+i+'-'+k,internalDate:String(now-(k*[7,11,23][i]+i)*3600e3),snippet:s[3].replace(/<[^>]+>/g,'').slice(0,80),labelIds:['INBOX',...(k<2?['UNREAD']:[])],
+   payload:{mimeType:'multipart/mixed',headers:[['From',`"${s[0]}" <${s[1]}>`],['To',a.email+', "鈴木" <suzuki@example.net>'],['Subject',s[2]+(n?`（${k}）`:'')],['Message-ID',`<${i}-${k}@example>`]].map(([name,value])=>({name,value})),parts:[body,...(s[4]===1?[{mimeType:'text/plain',filename:'資料.txt',body:{size:12,data:u('見本の資料')}}]:[])]}})}});
+}
+async function demoApi(a,path,body){
+ await sleep(40);const B=D[a.email],[p,qs]=path.split('?'),s=new URLSearchParams(qs),x=p.split('/');
+ if(p==='labels/INBOX')return{messagesUnread:B.filter(m=>m.labelIds.includes('INBOX')&&m.labelIds.includes('UNREAD')).length};
+ if(p==='messages/send'){window.lastRaw=body.raw;const t=new TextDecoder().decode(bytes(body.raw)),g=n=>mime((t.match(new RegExp('^'+n+': ((?:.*)(?:\\r\\n .*)*)','m'))||[])[1]||'');
+  B.unshift({id:'s'+Date.now(),threadId:'s',internalDate:String(Date.now()),snippet:$('cbody').value.slice(0,80),labelIds:['SENT'],payload:{mimeType:'text/plain',headers:[['From',a.email],['To',g('To')],['Subject',g('Subject')]].map(([name,value])=>({name,value})),body:{data:b64(enc.encode($('cbody').value))}}});return{}}
+ if(p==='messages'){const q=s.get('q'),l=s.getAll('labelIds'),o=+s.get('pageToken')||0,n=+s.get('maxResults');
+  const r=B.filter(m=>q?JSON.stringify(m.payload.headers).includes(q)||m.snippet.includes(q):l.every(y=>m.labelIds.includes(y))&&(l.includes('TRASH')||!m.labelIds.includes('TRASH')));
+  return{messages:r.slice(o,o+n).map(m=>({id:m.id})),nextPageToken:o+n<r.length?String(o+n):undefined}}
+ const m=B.find(y=>y.id===x[1]);if(!m)throw Error('404');
+ if(x[2]==='modify')m.labelIds=[...m.labelIds.filter(y=>!body.removeLabelIds.includes(y)),...body.addLabelIds];
+ if(x[2]==='trash')m.labelIds=['TRASH'];if(x[2]==='untrash')m.labelIds=['INBOX'];
+ return structuredClone(m);
+}
+if(new URLSearchParams(location.search).has('demo'))initDemo();else loadAccounts();
+if(clientId()&&!DEMO)loadGis().catch(()=>{});
+refresh(true);
+</script>
+</body>
+</html>
